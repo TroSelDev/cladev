@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./.claude/skills/setup/scripts/01-check-environment.sh:*)",
+      "Bash(./.claude/skills/setup/scripts/02-install-deps.sh:*)",
+      "Bash(node -e:*)",
+      "Bash(npm view:*)"
+    ]
+  }
+}
