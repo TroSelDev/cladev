@@ -29,6 +29,19 @@ Single Node.js process that connects to WhatsApp, routes messages to Claude Agen
 | `/customize` | Adding channels, integrations, changing behavior |
 | `/debug` | Container issues, logs, troubleshooting |
 
+## Change Log & Version Control
+
+**Every change made to this project must:**
+
+1. Be logged in `CHANGES.md` in the root with date, description of what changed and why
+2. Be committed to git immediately after each change:
+   ```bash
+   git add <changed files> CHANGES.md
+   git commit -m "Short description of the change"
+   ```
+
+One logical change = one commit. Do not batch unrelated changes.
+
 ## Development
 
 Run commands directly—don't tell the user to run them.
