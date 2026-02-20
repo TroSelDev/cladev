@@ -4,6 +4,19 @@ All changes to this project are logged here in chronological order.
 
 ---
 
+## 2026-02-21
+
+### Remove WhatsApp and unused skills
+- Deleted skill packages: `add-discord`, `add-gmail`, `add-voice-transcription`, `x-integration`
+- Deleted WhatsApp source files: `src/channels/whatsapp.ts`, `src/channels/whatsapp.test.ts`, `src/whatsapp-auth.ts`
+- Removed `WhatsAppChannel` import and instantiation from `src/index.ts`
+- Removed `TELEGRAM_ONLY` flag from `src/config.ts` and `src/index.ts` (Telegram is now the only channel)
+- Updated `syncGroupMetadata` IPC callback to a no-op (was WhatsApp-specific)
+- Cleaned up WhatsApp references in comments across `src/types.ts`, `src/group-queue.ts`, `src/db.ts`
+- Updated `groups/main/CLAUDE.md` and `groups/global/CLAUDE.md`: replaced WhatsApp references with Telegram
+
+---
+
 ## 2026-02-20
 
 ### Initial setup
