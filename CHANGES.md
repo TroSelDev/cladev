@@ -6,6 +6,12 @@ All changes to this project are logged here in chronological order.
 
 ## 2026-02-21
 
+### Mount Codex credentials into agent containers
+- Added `~/.codex/` mount (read-write) to `src/container-runner.ts`
+- Codex CLI inside containers can now authenticate via existing ChatGPT OAuth session
+- Read-write mount ensures token refresh is persisted back to host automatically
+- Verified: `codex login status` reports "Logged in using ChatGPT" inside container
+
 ### Install Codex CLI in agent container
 - Added `@openai/codex` to global npm installs in `container/Dockerfile`
 - Rebuilt container image (nanoclaw-agent:latest)

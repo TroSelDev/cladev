@@ -169,6 +169,16 @@ function buildVolumeMounts(
     readonly: true,
   });
 
+  // Codex CLI credentials — mounted read-write so token refresh can be persisted back to host
+  const codexDir = path.join(homeDir, '.codex');
+  if (fs.existsSync(codexDir)) {
+    mounts.push({
+      hostPath: codexDir,
+      containerPath: '/home/node/.codex',
+      readonly: false,
+    });
+  }
+
   // Additional mounts validated against external allowlist (tamper-proof from containers)
   if (group.containerConfig?.additionalMounts) {
     const validatedMounts = validateAdditionalMounts(
