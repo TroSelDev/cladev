@@ -6,6 +6,11 @@ All changes to this project are logged here in chronological order.
 
 ## 2026-02-21
 
+### Install Codex CLI in agent container
+- Added `@openai/codex` to global npm installs in `container/Dockerfile`
+- Rebuilt container image (nanoclaw-agent:latest)
+- Codex CLI (v0.104.0) is now available to Claude agents running in containers
+
 ### Remove WhatsApp and unused skills
 - Deleted skill packages: `add-discord`, `add-gmail`, `add-voice-transcription`, `x-integration`
 - Deleted WhatsApp source files: `src/channels/whatsapp.ts`, `src/channels/whatsapp.test.ts`, `src/whatsapp-auth.ts`
