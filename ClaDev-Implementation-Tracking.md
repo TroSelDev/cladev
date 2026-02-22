@@ -4,8 +4,9 @@
 
 | Timestamp | Task IDs | Files | Verification | Commit | Summary |
 | --- | --- | --- | --- | --- | --- |
-| 2026-02-22T19:37:51Z | T001-T010 | src/config/*, src/contracts/*, src/agents/*, src/logging/tokenUsageLogger.ts, src/parsers/tasksParser.ts, tests/config/*, tests/contracts/*, tests/agents/*, tests/logging/*, tests/parsers/*, docs/schema-migrations.md, vitest.config.ts, .gitignore | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers (22 passed) | pending | Milestone 1 contracts, validation, token logging, parser, and bootstrap implemented |
-| 2026-02-22T00:00:00.000Z | T001 | docs/.gitkeep, meta/progress.md, logs/token-usage.jsonl, pipeline/.gitkeep, src/.gitkeep, tests/.gitkeep | file existence checks | pending | Initial scaffold seed |
+| 2026-02-22T20:42:35Z | T011-T026 | src/router/*, src/scheduler/*, src/execution/*, src/guards/*, src/logging/roundLogger.ts, src/logging/progressLedger.ts, src/logging/changelogWriter.ts, src/logging/testEvidenceLogger.ts, tests/router/*, tests/scheduler/*, tests/execution/*, tests/guards/*, tests/logging/{roundLogger,progressLedger,changelogWriter,testEvidenceLogger}.test.ts | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts (27 passed) | pending | Milestone 2-3 deterministic routing, scheduler, coder/test/debug gates, and evidence logging |
+| 2026-02-22T19:37:51Z | T001-T010 | src/config/*, src/contracts/*, src/agents/*, src/logging/tokenUsageLogger.ts, src/parsers/tasksParser.ts, tests/config/*, tests/contracts/*, tests/agents/*, tests/logging/*, tests/parsers/*, docs/schema-migrations.md, vitest.config.ts, .gitignore | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers (22 passed) | e669c0c | Milestone 1 contracts, validation, token logging, parser, and bootstrap implemented |
+| 2026-02-22T00:00:00.000Z | T001 | docs/.gitkeep, meta/progress.md, logs/token-usage.jsonl, pipeline/.gitkeep, src/.gitkeep, tests/.gitkeep | file existence checks | e669c0c | Initial scaffold seed |
 
 ## Task Status
 
@@ -21,22 +22,22 @@
 | T008 - Define TaskSchema and TaskListSchema parser | completed | yes | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers |
 | T009 - Define BatchResult, ReviewDecision, InfSec, Escalation schemas | completed | yes | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers |
 | T010 - Add schema versioning and migration metadata checks | completed | yes | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers |
-| T011 - Implement deterministic phase state machine | pending | no | n/a |
-| T012 - Add round counter and round artifact writer | pending | no | n/a |
-| T013 - Implement `meta/progress.md` updater with stable headings | pending | no | n/a |
-| T014 - Create router event bus and transition dispatcher | pending | no | n/a |
-| T015 - Build non-evaluative agent dispatch orchestration | pending | no | n/a |
-| T016 - Add project-description approval gate and immutability guard | pending | no | n/a |
-| T017 - Implement changelog sidecar writer for guiding docs | pending | no | n/a |
-| T018 - Implement dependency-aware task scheduler | pending | no | n/a |
-| T019 - Implement batch planner (3-5 tasks default) | pending | no | n/a |
-| T020 - Build scoped file access enforcer | pending | no | n/a |
-| T021 - Implement coder output validation and format-retry loop | pending | no | n/a |
-| T022 - Add commit-per-task verifier | pending | no | n/a |
-| T023 - Implement blocker event emission path | pending | no | n/a |
-| T024 - Implement test gate executor | pending | no | n/a |
-| T025 - Implement debugger retry loop (max 3) | pending | no | n/a |
-| T026 - Persist test evidence to round/progress logs | pending | no | n/a |
+| T011 - Implement deterministic phase state machine | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T012 - Add round counter and round artifact writer | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T013 - Implement `meta/progress.md` updater with stable headings | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T014 - Create router event bus and transition dispatcher | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T015 - Build non-evaluative agent dispatch orchestration | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T016 - Add project-description approval gate and immutability guard | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T017 - Implement changelog sidecar writer for guiding docs | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T018 - Implement dependency-aware task scheduler | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T019 - Implement batch planner (3-5 tasks default) | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T020 - Build scoped file access enforcer | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T021 - Implement coder output validation and format-retry loop | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T022 - Add commit-per-task verifier | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T023 - Implement blocker event emission path | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T024 - Implement test gate executor | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T025 - Implement debugger retry loop (max 3) | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
+| T026 - Persist test evidence to round/progress logs | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
 | T027 - Implement trigger registry for evaluator-only events | pending | no | n/a |
 | T028 - Implement trigger context validator | pending | no | n/a |
 | T029 - Implement evaluator decision router | pending | no | n/a |
