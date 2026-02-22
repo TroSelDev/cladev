@@ -6,5 +6,6 @@
       "Bash(node -e:*)",
       "Bash(npm view:*)"
     ]
-  }
+  },
+  "outputStyle": "default"
 }
