@@ -1,198 +1,147 @@
-<p align="center">
-  <img src="assets/nanoclaw-logo.png" alt="NanoClaw" width="400">
-</p>
+# ClaDev
 
-<p align="center">
-  My personal Claude assistant that runs securely in containers. Lightweight and built to be understood and customized for your own needs.
-</p>
+Autonom programvareleveranse bygget på NanoClaw-infrastruktur.
 
-<p align="center">
-  <a href="README_zh.md">中文</a>&nbsp; • &nbsp;
-  <a href="https://discord.gg/VDdww8qS42"><img src="https://img.shields.io/discord/1470188214710046894?label=Discord&logo=discord&v=2" alt="Discord" valign="middle"></a>&nbsp; • &nbsp;
-  <a href="repo-tokens"><img src="repo-tokens/badge.svg" alt="34.9k tokens, 17% of context window" valign="middle"></a>
-</p>
+Formålet med repoet er å demonstrere hvordan jeg bygger et KI-agentssystem for faktisk utviklingsarbeid med sporbarhet, sikkerhet og kontroll.
 
-**New:** First AI assistant to support [Agent Swarms](https://code.claude.com/docs/en/agent-teams). Spin up teams of agents that collaborate in your chat.
+## Kort overblikk
 
-## Why I Built This
+- **Status:** ClaDev v1 implementert (T001-T067 fullført)
+- **Stack:** TypeScript, Node.js 20+, Zod, Pino, SQLite, Docker-container-kjøring
+- **Grensesnitt:** Telegram (via `grammy`)
+- **Kjerne:** deterministisk router + rollebaserte agenter + eksplisitte kvalitetsporter
+- **Kvalitetssikring:** SAT-001 til SAT-008 bestått
+- **CI:** tester + automatisert secret scan (Gitleaks)
 
-[OpenClaw](https://github.com/openclaw/openclaw) is an impressive project with a great vision. But I can't sleep well running software I don't understand with access to my life. OpenClaw has 52+ modules, 8 config management files, 45+ dependencies, and abstractions for 15 channel providers. Security is application-level (allowlists, pairing codes) rather than OS isolation. Everything runs in one Node process with shared memory.
+## Hvorfor prosjektet finnes
 
-NanoClaw gives you the same core functionality in a codebase you can understand in 8 minutes. One process. A handful of files. Agents run in actual Linux containers with filesystem isolation, not behind permission checks.
+Tradisjonelle "autonome coding agents" feiler ofte når flyten er for lite styrt.
 
-## Quick Start
+Dette prosjektet er bygget for å løse tre problemer:
 
-```bash
-git clone https://github.com/qwibitai/nanoclaw.git
-cd nanoclaw
-claude
-```
+1. Manglende styring av agentflyt og beslutninger.
+2. Manglende revisjonsspor for hva som skjedde og hvorfor.
+3. For svak sikkerhet rundt agenttilgang, risiko og eskalering.
 
-Then run `/setup`. Claude Code handles everything: dependencies, authentication, container setup, service configuration.
+## Viktige arkitekturvalg
 
-## Philosophy
+| Valg | Hvorfor | Konsekvens / trade-off |
+| --- | --- | --- |
+| En prosess, ikke mikroservices | Lavere operasjonell kompleksitet og raskere feilsoking | Mindre horisontal skalerbarhet |
+| Deterministisk router for faseoverganger | Forutsigbar flyt og enklere validering | Mindre "fri" agentautonomi |
+| Evaluator trigges kun på bestemte hendelser | Reduserer kost og kontekstforbruk | Krever tydelig trigger-kontrakt |
+| Zod-kontrakter på inter-agent payloads | Tidlig feilfangst og robuste grenser mellom roller | Mer schema-vedlikehold |
+| Scoped filtilgang per oppgave | Reduserer sideeffekter og blast radius | Høyere oppsettkost per task |
+| Commit-per-task policy | Bedre sporbarhet og enklere rollback | Flere commits å håndtere |
+| Test gate + debugger-retry-loop | Hindrer at feil slippes videre i pipeline | Lengre total kjøretid ved feil |
+| Risk metadata + conditional infosec gate | Sikkerhetsinnsats brukes der den trengs mest | Krever riktig risikotagging |
+| Graceful pause/resume ved rate pressure | Stabil drift under modellbegrensninger | Mer tilstandshåndtering |
+| Crash recovery med heartbeat og resume checks | Bedre robusthet ved avbrudd | Øker kompleksitet i runtime |
+| Append-only lessons + komprimering | Kontinuerlig operasjonell læring uten kontekstvekst | Ekstra vedlikeholdslogikk |
+| Begrenset avhengighetssett | Holdbar og lesbar kodebase | Mindre ferdige abstraheringer |
 
-**Small enough to understand.** One process, a few source files. No microservices, no message queues, no abstraction layers. Have Claude Code walk you through it.
+## Sikkerhetsvalg (Security by Design)
 
-**Secure by isolation.** Agents run in Linux containers (Apple Container on macOS, or Docker). They can only see what's explicitly mounted. Bash access is safe because commands run inside the container, not on your host.
+Sikkerhet er lagt i arkitekturen, ikke i etterkant.
 
-**Built for one user.** This isn't a framework. It's working software that fits my exact needs. You fork it and have Claude Code make it match your exact needs.
+- Agenter kjøres i isolerte containere.
+- Kun eksplisitt monterte mapper er synlige inne i containeren.
+- Ikke-root kjøring i agentmiljø.
+- Sesjonsisolasjon mellom grupper.
+- Autorisasjonsregler i IPC for meldinger og task-operasjoner.
+- Sensitive monteringer blokkeres av allowlist/denylist-regler.
 
-**Customization = code changes.** No configuration sprawl. Want different behavior? Modify the code. The codebase is small enough that this is safe.
+Se detaljer i `docs/SECURITY.md`.
 
-**AI-native.** No installation wizard; Claude Code guides setup. No monitoring dashboard; ask Claude what's happening. No debugging tools; describe the problem, Claude fixes it.
+## Kvalitet og verifikasjon
 
-**Skills over features.** Contributors shouldn't add features (e.g. support for Telegram) to the codebase. Instead, they contribute [claude code skills](https://code.claude.com/docs/en/skills) like `/add-telegram` that transform your fork. You end up with clean code that does exactly what you need.
+Implementasjonssporet er dokumentert fra krav til levering:
 
-**Best harness, best model.** This runs on Claude Agent SDK, which means you're running Claude Code directly. The harness matters. A bad harness makes even smart models seem dumb, a good harness gives them superpowers. Claude Code is (IMO) the best harness available.
+- `ClaDev-Agent-PRD.md` (krav og akseptansekriterier)
+- `ClaDev-Agent-Atomic-Tasks.md` (atomiske tasks)
+- `ClaDev-Implementation-Tracking.md` (endringslogg + verifikasjon)
+- `meta/progress.md` (runde- og fasehistorikk)
+- `docs/release-checklist-v1.md` (DoD og SAT-status)
 
-## What It Supports
+Verifiseringssnapshot (fra release-checklist):
 
-- **WhatsApp I/O** - Message Claude from your phone
-- **Isolated group context** - Each group has its own `CLAUDE.md` memory, isolated filesystem, and runs in its own container sandbox with only that filesystem mounted
-- **Main channel** - Your private channel (self-chat) for admin control; every other group is completely isolated
-- **Scheduled tasks** - Recurring jobs that run Claude and can message you back
-- **Web access** - Search and fetch content
-- **Container isolation** - Agents sandboxed in Apple Container (macOS) or Docker (macOS/Linux)
-- **Agent Swarms** - Spin up teams of specialized agents that collaborate on complex tasks (first personal AI assistant to support this)
-- **Optional integrations** - Add Gmail (`/add-gmail`) and more via skills
+- `npx vitest run tests`
+- `npm run typecheck --silent`
 
-## Usage
+## Relevans for KI-utviklerrollen
 
-Talk to your assistant with the trigger word (default: `@Andy`):
+Denne kodebasen demonstrerer praktisk erfaring med flere av områdene som er sentrale i utlysningen for [**KI Utvikler**](https://www.etterretningstjenesten.no/jobb-og-karriere/ledige-stillinger/ki-utvikler) hos Etterretningstjenesten (verifisert den **22. feb. 2026**):
 
-```
-@Andy send an overview of the sales pipeline every weekday morning at 9am (has access to my Obsidian vault folder)
-@Andy review the git history for the past week each Friday and update the README if there's drift
-@Andy every Monday at 8am, compile news on AI developments from Hacker News and TechCrunch and message me a briefing
-```
+- LLM-er og KI-agenter i produksjonsnær flyt.
+- Prompt-/agent-orientert arbeidsdeling med tydelige rollegrenser.
+- Containerteknologi og driftstenkning rundt KI-systemer.
+- Programvareutvikling med testregime, sporbarhet og CI.
+- Risikostyring, eskalering og sikkerhetsforankret design.
 
-From the main channel (your self-chat), you can manage groups and tasks:
-```
-@Andy list all scheduled tasks across groups
-@Andy pause the Monday briefing task
-@Andy join the Family Chat group
-```
+## Kjøring lokalt
 
-## Customizing
+Forutsetninger:
 
-There are no configuration files to learn. Just tell Claude Code what you want:
-
-- "Change the trigger word to @Bob"
-- "Remember in the future to make responses shorter and more direct"
-- "Add a custom greeting when I say good morning"
-- "Store conversation summaries weekly"
-
-Or run `/customize` for guided changes.
-
-The codebase is small enough that Claude can safely modify it.
-
-## Skills System CLI (Experimental)
-
-The new deterministic skills-system primitives are available as local commands:
-
-```bash
-npm run skills:init -- --core-version 0.5.0 --base-source .
-npm run skills:apply -- --skill whatsapp --version 1.2.0 --files-modified src/server.ts
-npm run skills:update-preview
-npm run skills:update-stage -- --target-core-version 0.6.0 --base-source /path/to/new/core
-npm run skills:update-commit
-# or: npm run skills:update-rollback
-```
-
-These commands operate on `.nanoclaw/state.yaml`, `.nanoclaw/state.next.yaml`, `.nanoclaw/base/`, `.nanoclaw/base.next/`, and `.nanoclaw/backup/`.
-
-## Contributing
-
-**Don't add features. Add skills.**
-
-If you want to add Telegram support, don't create a PR that adds Telegram alongside WhatsApp. Instead, contribute a skill file (`.claude/skills/add-telegram/SKILL.md`) that teaches Claude Code how to transform a NanoClaw installation to use Telegram.
-
-Users then run `/add-telegram` on their fork and get clean code that does exactly what they need, not a bloated system trying to support every use case.
-
-### RFS (Request for Skills)
-
-Skills we'd love to see:
-
-**Communication Channels**
-- `/add-telegram` - Add Telegram as channel. Should give the user option to replace WhatsApp or add as additional channel. Also should be possible to add it as a control channel (where it can trigger actions) or just a channel that can be used in actions triggered elsewhere
-- `/add-slack` - Add Slack
-- `/add-discord` - Add Discord
-
-**Platform Support**
-- `/setup-windows` - Windows via WSL2 + Docker
-
-**Session Management**
-- `/add-clear` - Add a `/clear` command that compacts the conversation (summarizes context while preserving critical information in the same session). Requires figuring out how to trigger compaction programmatically via the Claude Agent SDK.
-
-## Requirements
-
-- macOS or Linux
 - Node.js 20+
-- [Claude Code](https://claude.ai/download)
-- [Apple Container](https://github.com/apple/container) (macOS) or [Docker](https://docker.com/products/docker-desktop) (macOS/Linux)
+- npm
+- Docker (for full agent-isolasjon)
 
-## Architecture
+Installer:
 
+```bash
+npm ci
 ```
-WhatsApp (baileys) --> SQLite --> Polling loop --> Container (Claude Agent SDK) --> Response
+
+Typecheck og tester:
+
+```bash
+npm run typecheck
+npm test
 ```
 
-Single Node.js process. Agents execute in isolated Linux containers with mounted directories. Per-group message queue with concurrency control. IPC via filesystem.
+Kjør ClaDev pipeline fra CLI:
 
-Key files:
-- `src/index.ts` - Orchestrator: state, message loop, agent invocation
-- `src/channels/whatsapp.ts` - WhatsApp connection, auth, send/receive
-- `src/ipc.ts` - IPC watcher and task processing
-- `src/router.ts` - Message formatting and outbound routing
-- `src/group-queue.ts` - Per-group queue with global concurrency limit
-- `src/container-runner.ts` - Spawns streaming agent containers
-- `src/task-scheduler.ts` - Runs scheduled tasks
-- `src/db.ts` - SQLite operations (messages, groups, sessions, state)
-- `groups/*/CLAUDE.md` - Per-group memory
+```bash
+npm run cladev:run -- "Bygg en robust API-modul med testdekning"
+```
 
-## FAQ
+Det skriver/oppdaterer blant annet:
 
-**Why WhatsApp and not Telegram/Signal/etc?**
+- `docs/project-description.md`
+- `docs/research-output.md`
+- `docs/prd.md`
+- `docs/tasks.md`
+- `logs/round-*.json`
+- `meta/progress.md`
 
-Because I use WhatsApp. Fork it and run a skill to change it. That's the whole point.
+## Integrasjon i hovedagent
 
-**Why Docker?**
+Pipeline kan trigges fra hovedagenten via IPC/MCP-integrasjon.
 
-Docker provides cross-platform support (macOS and Linux) and a mature ecosystem. On macOS, you can optionally switch to Apple Container via `/convert-to-apple-container` for a lighter-weight native runtime.
+Nye trigger-flyter som er lagt inn:
 
-**Can I run this on Linux?**
+- `run_cladev_pipeline`
+- `cladev_status`
 
-Yes. Docker is the default runtime and works on both macOS and Linux. Just run `/setup`.
+Dette gjør at hovedagenten kan starte pipeline og hente status uten å starte en ny manuell terminalrunde.
 
-**Is this secure?**
+## Katalogreferanse
 
-Agents run in containers, not behind application-level permission checks. They can only access explicitly mounted directories. You should still review what you're running, but the codebase is small enough that you actually can. See [docs/SECURITY.md](docs/SECURITY.md) for the full security model.
+- `src/router/` - deterministisk flyt og faseoverganger
+- `src/evaluator/` - evaluator trigger- og beslutningslogikk
+- `src/execution/` - coder/test/debug gates
+- `src/risk/` - risikoklassifisering og policy
+- `src/recovery/` - crash/recovery, resume-integritet
+- `src/runtime/` - heartbeat, avhengighetskontroller
+- `src/cladev/` - pipeline-kjøring og status
+- `tests/sat/` - system acceptance tests
 
-**Why no configuration files?**
+## Bevisste avgrensninger
 
-We don't want configuration sprawl. Every user should customize it to so that the code matches exactly what they want rather than configuring a generic system. If you like having config files, tell Claude to add them.
+- Ikke bygget for distribuert, multi-node orkestrering.
+- Ikke bygget rundt tunge LLM-rammeverk.
+- Prioriterer kontrollerbarhet, auditerbarhet og sikker drift foran maksimal generell fleksibilitet.
 
-**How do I debug issues?**
-
-Ask Claude Code. "Why isn't the scheduler running?" "What's in the recent logs?" "Why did this message not get a response?" That's the AI-native approach.
-
-**Why isn't the setup working for me?**
-
-I don't know. Run `claude`, then run `/debug`. If claude finds an issue that is likely affecting other users, open a PR to modify the setup SKILL.md.
-
-**What changes will be accepted into the codebase?**
-
-Security fixes, bug fixes, and clear improvements to the base configuration. That's it.
-
-Everything else (new capabilities, OS compatibility, hardware support, enhancements) should be contributed as skills.
-
-This keeps the base system minimal and lets every user customize their installation without inheriting features they don't want.
-
-## Community
-
-Questions? Ideas? [Join the Discord](https://discord.gg/VDdww8qS42).
-
-## License
+## Lisens
 
 MIT
