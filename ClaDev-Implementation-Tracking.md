@@ -4,7 +4,7 @@
 
 | Timestamp | Task IDs | Files | Verification | Commit | Summary |
 | --- | --- | --- | --- | --- | --- |
-| 2026-02-22T21:12:20Z | Maintenance (test stability) | src/formatting.test.ts | npx vitest run src/formatting.test.ts + npm test --silent | pending | Replaced hardcoded `@Andy` trigger assertions with `ASSISTANT_NAME`-derived assertions |
+| 2026-02-22T21:12:20Z | Maintenance (test stability) | src/formatting.test.ts | npx vitest run src/formatting.test.ts + npm test --silent | 8ed1efc | Replaced hardcoded `@Andy` trigger assertions with `ASSISTANT_NAME`-derived assertions |
 | 2026-02-22T21:08:30Z | Integration (post-T067) | src/cladev/status.ts, src/ipc.ts, container/agent-runner/src/ipc-mcp-stdio.ts, src/ipc-auth.test.ts, tests/cladev/status.test.ts, groups/main/CLAUDE.md | npx vitest run tests/cladev/status.test.ts tests/cladev/pipeline.test.ts src/ipc-auth.test.ts + npm run typecheck --silent | b407268 | Added `cladev_status` so main AI can fetch pipeline state without starting a new run |
 | 2026-02-22T21:04:45Z | Integration (post-T067) | src/cladev/{pipeline,cli}.ts, src/ipc.ts, container/agent-runner/src/ipc-mcp-stdio.ts, src/ipc-auth.test.ts, tests/cladev/pipeline.test.ts, groups/main/CLAUDE.md, package.json | npx vitest run tests/cladev/pipeline.test.ts src/ipc-auth.test.ts + npm run typecheck --silent | fc2cdfc | Added triggerable ClaDev pipeline entrypoint so main NanoClaw AI can run it on Telegram request |
 | 2026-02-22T20:52:10Z | T067 | docs/release-checklist-v1.md | npx vitest run tests + npm run typecheck --silent | 79f9f21 | Marked release checklist complete with end-state verification snapshot |
