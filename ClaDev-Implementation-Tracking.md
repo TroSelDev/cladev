@@ -4,6 +4,7 @@
 
 | Timestamp | Task IDs | Files | Verification | Commit | Summary |
 | --- | --- | --- | --- | --- | --- |
+| 2026-02-22T20:46:32Z | T027-T041, T051-T055 | src/evaluator/*, src/router/phaseCompletionHooks.ts, src/rateLimit/*, src/review/*, src/recovery/resumeFromProgress.ts, src/scheduler/concurrencyPolicy.ts, src/validation/*, src/logging/redaction.ts, src/risk/*, src/escalation/*, tests/evaluator/*, tests/rateLimit/*, tests/review/*, tests/recovery/*, tests/validation/*, tests/risk/*, tests/escalation/*, tests/router/phaseCompletionHooks.test.ts, tests/scheduler/concurrencyPolicy.test.ts, tests/logging/redaction.test.ts | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts (26 passed) | pending | Evaluator trigger routing, pause/resume orchestration, review/infosec/risk policy, and human escalation contracts |
 | 2026-02-22T20:42:35Z | T011-T026 | src/router/*, src/scheduler/*, src/execution/*, src/guards/*, src/logging/roundLogger.ts, src/logging/progressLedger.ts, src/logging/changelogWriter.ts, src/logging/testEvidenceLogger.ts, tests/router/*, tests/scheduler/*, tests/execution/*, tests/guards/*, tests/logging/{roundLogger,progressLedger,changelogWriter,testEvidenceLogger}.test.ts | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts (27 passed) | 7ccf488 | Milestone 2-3 deterministic routing, scheduler, coder/test/debug gates, and evidence logging |
 | 2026-02-22T19:37:51Z | T001-T010 | src/config/*, src/contracts/*, src/agents/*, src/logging/tokenUsageLogger.ts, src/parsers/tasksParser.ts, tests/config/*, tests/contracts/*, tests/agents/*, tests/logging/*, tests/parsers/*, docs/schema-migrations.md, vitest.config.ts, .gitignore | npx vitest run tests/config tests/agents tests/contracts tests/logging tests/parsers (22 passed) | e669c0c | Milestone 1 contracts, validation, token logging, parser, and bootstrap implemented |
 | 2026-02-22T00:00:00.000Z | T001 | docs/.gitkeep, meta/progress.md, logs/token-usage.jsonl, pipeline/.gitkeep, src/.gitkeep, tests/.gitkeep | file existence checks | e669c0c | Initial scaffold seed |
@@ -38,21 +39,21 @@
 | T024 - Implement test gate executor | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
 | T025 - Implement debugger retry loop (max 3) | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
 | T026 - Persist test evidence to round/progress logs | completed | yes | npx vitest run tests/router tests/guards tests/scheduler tests/execution tests/logging/roundLogger.test.ts tests/logging/progressLedger.test.ts tests/logging/changelogWriter.test.ts tests/logging/testEvidenceLogger.test.ts |
-| T027 - Implement trigger registry for evaluator-only events | pending | no | n/a |
-| T028 - Implement trigger context validator | pending | no | n/a |
-| T029 - Implement evaluator decision router | pending | no | n/a |
-| T030 - Wire research/prd/tasks completion evaluator flow | pending | no | n/a |
-| T031 - Implement rejection feedback propagation to owning agent | pending | no | n/a |
-| T032 - Implement provider/model capacity estimator | pending | no | n/a |
-| T033 - Add pre-dispatch defer logic on insufficient capacity | pending | no | n/a |
-| T034 - Implement pause file generation and progress transition | pending | no | n/a |
-| T035 - Integrate scheduler resume job creation hook | pending | no | n/a |
-| T036 - Implement resume-from-checkpoint logic | pending | no | n/a |
-| T037 - Enforce reasoning-tier concurrency guardrails | pending | no | n/a |
-| T038 - Implement code review gate with schema validation | pending | no | n/a |
-| T039 - Implement infosec conditional trigger logic | pending | no | n/a |
-| T040 - Implement reviewer rejection escalation thread counters | pending | no | n/a |
-| T041 - Route critical/high infosec findings to evaluator/human | pending | no | n/a |
+| T027 - Implement trigger registry for evaluator-only events | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T028 - Implement trigger context validator | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T029 - Implement evaluator decision router | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T030 - Wire research/prd/tasks completion evaluator flow | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T031 - Implement rejection feedback propagation to owning agent | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T032 - Implement provider/model capacity estimator | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T033 - Add pre-dispatch defer logic on insufficient capacity | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T034 - Implement pause file generation and progress transition | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T035 - Integrate scheduler resume job creation hook | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T036 - Implement resume-from-checkpoint logic | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T037 - Enforce reasoning-tier concurrency guardrails | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T038 - Implement code review gate with schema validation | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T039 - Implement infosec conditional trigger logic | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T040 - Implement reviewer rejection escalation thread counters | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T041 - Route critical/high infosec findings to evaluator/human | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
 | T042 - Implement heartbeat manager for active coder containers | pending | no | n/a |
 | T043 - Implement interruption detector and stash workflow | pending | no | n/a |
 | T044 - Implement commit-count vs completed-task reconciliation on resume | pending | no | n/a |
@@ -62,11 +63,11 @@
 | T048 - Implement threshold-based lessons compression workflow | pending | no | n/a |
 | T049 - Implement `meta/CLAUDE.md` synthesis generator | pending | no | n/a |
 | T050 - Wire lessons + CLAUDE updates into batch completion hook | pending | no | n/a |
-| T051 - Add structured validation middleware for all inter-agent payloads | pending | no | n/a |
-| T052 - Add sensitive-data redaction pass for round logs | pending | no | n/a |
-| T053 - Implement risk classification metadata enforcement | pending | no | n/a |
-| T054 - Implement risk-based routing policy | pending | no | n/a |
-| T055 - Implement human escalation notifier integration contract | pending | no | n/a |
+| T051 - Add structured validation middleware for all inter-agent payloads | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T052 - Add sensitive-data redaction pass for round logs | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T053 - Implement risk classification metadata enforcement | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T054 - Implement risk-based routing policy | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
+| T055 - Implement human escalation notifier integration contract | completed | yes | npx vitest run tests/evaluator tests/rateLimit tests/review tests/validation tests/risk tests/escalation tests/recovery tests/router/phaseCompletionHooks.test.ts tests/scheduler/concurrencyPolicy.test.ts tests/logging/redaction.test.ts |
 | T056 - Add dependency presence startup checks (`execa`, `p-queue`, `date-fns`, `diff`) | pending | no | n/a |
 | T057 - Add rejected dependency guardrail checker | pending | no | n/a |
 | T058 - Add router rollback playbooks for high-risk areas | pending | no | n/a |
