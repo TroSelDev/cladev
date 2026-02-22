@@ -239,6 +239,40 @@ server.tool(
 );
 
 server.tool(
+  'run_cladev_pipeline',
+  `Run the ClaDev autonomous delivery pipeline on-demand from the main channel.
+
+Use this when the user explicitly asks to start/refresh the ClaDev pipeline artifacts.
+This writes a host-side IPC command; the host executes the run and sends completion/failure back to chat.`,
+  {
+    request: z.string().describe('The user request/objective for this pipeline run'),
+    run_sat: z.boolean().default(true).describe('Whether to run SAT checks as part of the trigger run'),
+  },
+  async (args) => {
+    if (!isMain) {
+      return {
+        content: [{ type: 'text' as const, text: 'Only the main group can trigger ClaDev pipeline runs.' }],
+        isError: true,
+      };
+    }
+
+    const data = {
+      type: 'run_cladev_pipeline',
+      request: args.request,
+      runSat: args.run_sat ?? true,
+      chatJid,
+      groupFolder,
+      timestamp: new Date().toISOString(),
+    };
+
+    const filename = writeIpcFile(TASKS_DIR, data);
+    return {
+      content: [{ type: 'text' as const, text: `ClaDev pipeline run queued (${filename}).` }],
+    };
+  },
+);
+
+server.tool(
   'register_group',
   `Register a new WhatsApp group so the agent can respond to messages there. Main group only.
 

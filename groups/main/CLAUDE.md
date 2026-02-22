@@ -59,6 +59,17 @@ Keep messages clean and readable for Telegram.
 
 This is the **main channel**, which has elevated privileges.
 
+### ClaDev Pipeline Trigger
+
+When the user explicitly asks to run/update the ClaDev autonomous pipeline, call:
+
+- `mcp__nanoclaw__run_cladev_pipeline(request: \"...\", run_sat: true)`
+
+Behavior:
+- Host executes the ClaDev trigger run.
+- You receive a completion/failure message back in chat.
+- Use this for on-demand pipeline refreshes driven by Telegram requests.
+
 ## Container Mounts
 
 Main has access to the entire project:

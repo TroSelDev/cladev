@@ -11,6 +11,7 @@ import {
 } from './config.js';
 import { AvailableGroup } from './container-runner.js';
 import { createTask, deleteTask, getTaskById, updateTask } from './db.js';
+import { runCladevPipeline } from './cladev/pipeline.js';
 import { logger } from './logger.js';
 import { RegisteredGroup } from './types.js';
 
@@ -26,6 +27,7 @@ export interface IpcDeps {
     availableGroups: AvailableGroup[],
     registeredJids: Set<string>,
   ) => void;
+  runCladevPipeline?: typeof runCladevPipeline;
 }
 
 let ipcWatcherRunning = false;
@@ -162,6 +164,8 @@ export async function processTaskIpc(
     groupFolder?: string;
     chatJid?: string;
     targetJid?: string;
+    request?: string;
+    runSat?: boolean;
     // For register_group
     jid?: string;
     name?: string;
@@ -175,6 +179,7 @@ export async function processTaskIpc(
   deps: IpcDeps,
 ): Promise<void> {
   const registeredGroups = deps.registeredGroups();
+  const runPipeline = deps.runCladevPipeline ?? runCladevPipeline;
 
   switch (data.type) {
     case 'schedule_task':
@@ -372,6 +377,48 @@ export async function processTaskIpc(
         );
       }
       break;
+
+    case 'run_cladev_pipeline': {
+      if (!isMain) {
+        logger.warn(
+          { sourceGroup },
+          'Unauthorized run_cladev_pipeline attempt blocked',
+        );
+        break;
+      }
+
+      if (!data.request || !data.chatJid) {
+        logger.warn(
+          { data },
+          'Invalid run_cladev_pipeline request - missing request/chatJid',
+        );
+        break;
+      }
+
+      try {
+        const result = await runPipeline({
+          request: data.request,
+          initiatedBy: sourceGroup,
+          runSat: data.runSat !== false,
+        });
+
+        const files = result.generatedFiles
+          .map((f) => f.replace(`${process.cwd()}/`, ''))
+          .join(', ');
+        await deps.sendMessage(
+          data.chatJid,
+          `ClaDev pipeline completed. ${result.summary}\nRounds: ${result.rounds.join(', ')}\nArtifacts: ${files}`,
+        );
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        logger.error({ err }, 'run_cladev_pipeline failed');
+        await deps.sendMessage(
+          data.chatJid,
+          `ClaDev pipeline failed: ${message}`,
+        );
+      }
+      break;
+    }
 
     default:
       logger.warn({ type: data.type }, 'Unknown IPC task type');

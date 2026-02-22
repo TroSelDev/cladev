@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import {
   _initTestDatabase,
@@ -310,6 +310,65 @@ describe('refresh_groups authorization', () => {
     // This should be silently blocked (no crash, no effect)
     await processTaskIpc({ type: 'refresh_groups' }, 'other-group', false, deps);
     // If we got here without error, the auth gate worked
+  });
+});
+
+// --- run_cladev_pipeline authorization ---
+
+describe('run_cladev_pipeline authorization', () => {
+  it('main group can trigger ClaDev pipeline run', async () => {
+    const sent: Array<{ jid: string; text: string }> = [];
+    const runMock = vi.fn(async () => ({
+      ok: true,
+      summary: 'ok',
+      generatedFiles: ['/tmp/docs/project-description.md'],
+      rounds: [1, 2, 3, 4],
+    }));
+
+    deps.sendMessage = async (jid, text) => {
+      sent.push({ jid, text });
+    };
+    deps.runCladevPipeline = runMock as IpcDeps['runCladevPipeline'];
+
+    await processTaskIpc(
+      {
+        type: 'run_cladev_pipeline',
+        request: 'Run pipeline now',
+        chatJid: 'main@g.us',
+        runSat: false,
+      },
+      'main',
+      true,
+      deps,
+    );
+
+    expect(runMock).toHaveBeenCalledTimes(1);
+    expect(sent.length).toBe(1);
+    expect(sent[0].jid).toBe('main@g.us');
+    expect(sent[0].text).toContain('completed');
+  });
+
+  it('non-main group cannot trigger ClaDev pipeline run', async () => {
+    const runMock = vi.fn(async () => ({
+      ok: true,
+      summary: 'ok',
+      generatedFiles: [],
+      rounds: [],
+    }));
+    deps.runCladevPipeline = runMock as IpcDeps['runCladevPipeline'];
+
+    await processTaskIpc(
+      {
+        type: 'run_cladev_pipeline',
+        request: 'Run pipeline now',
+        chatJid: 'other@g.us',
+      },
+      'other-group',
+      false,
+      deps,
+    );
+
+    expect(runMock).not.toHaveBeenCalled();
   });
 });
 
