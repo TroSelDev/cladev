@@ -15,6 +15,8 @@
 
 | 2026-02-22T20:04:54Z | 5 | implementation_completed | telegram_trigger_integration | success | Added run_cladev_pipeline trigger path (MCP -> IPC -> pipeline runner) for main AI on-demand execution |
 
+| 2026-02-22T20:08:29Z | 6 | implementation_completed | telegram_status_integration | success | Added cladev_status trigger path (MCP -> IPC -> host status reader) for main AI |
+
 ## Interruptions
 
 None.

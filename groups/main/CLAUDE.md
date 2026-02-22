@@ -64,6 +64,7 @@ This is the **main channel**, which has elevated privileges.
 When the user explicitly asks to run/update the ClaDev autonomous pipeline, call:
 
 - `mcp__nanoclaw__run_cladev_pipeline(request: \"...\", run_sat: true)`
+- `mcp__nanoclaw__cladev_status()` when the user asks for current ClaDev progress/state
 
 Behavior:
 - Host executes the ClaDev trigger run.

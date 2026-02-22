@@ -239,6 +239,34 @@ server.tool(
 );
 
 server.tool(
+  'cladev_status',
+  `Fetch current ClaDev pipeline status from the host.
+
+Use this when the user asks for ClaDev progress/state instead of starting a new run.`,
+  {},
+  async () => {
+    if (!isMain) {
+      return {
+        content: [{ type: 'text' as const, text: 'Only the main group can query ClaDev status.' }],
+        isError: true,
+      };
+    }
+
+    const data = {
+      type: 'cladev_status',
+      chatJid,
+      groupFolder,
+      timestamp: new Date().toISOString(),
+    };
+
+    const filename = writeIpcFile(TASKS_DIR, data);
+    return {
+      content: [{ type: 'text' as const, text: `ClaDev status request queued (${filename}).` }],
+    };
+  },
+);
+
+server.tool(
   'run_cladev_pipeline',
   `Run the ClaDev autonomous delivery pipeline on-demand from the main channel.
 

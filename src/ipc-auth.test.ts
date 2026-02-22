@@ -372,6 +372,64 @@ describe('run_cladev_pipeline authorization', () => {
   });
 });
 
+describe('cladev_status authorization', () => {
+  it('main group can request ClaDev status', async () => {
+    const sent: Array<{ jid: string; text: string }> = [];
+    const statusMock = vi.fn(() => ({
+      currentPhase: 'implementation_completed',
+      latestRound: 7,
+      lastUpdate: '2026-02-22T21:00:00Z',
+      completedTasks: 67,
+      totalTasks: 67,
+      verificationSummary: 'npx vitest run tests',
+    }));
+
+    deps.sendMessage = async (jid, text) => {
+      sent.push({ jid, text });
+    };
+    deps.getCladevStatus = statusMock as IpcDeps['getCladevStatus'];
+
+    await processTaskIpc(
+      {
+        type: 'cladev_status',
+        chatJid: 'main@g.us',
+      },
+      'main',
+      true,
+      deps,
+    );
+
+    expect(statusMock).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].text).toContain('ClaDev status');
+  });
+
+  it('non-main group cannot request ClaDev status', async () => {
+    const statusMock = vi.fn(() => ({
+      currentPhase: 'implementation_completed',
+      latestRound: 7,
+      lastUpdate: '2026-02-22T21:00:00Z',
+      completedTasks: 67,
+      totalTasks: 67,
+      verificationSummary: 'tests pass',
+    }));
+
+    deps.getCladevStatus = statusMock as IpcDeps['getCladevStatus'];
+
+    await processTaskIpc(
+      {
+        type: 'cladev_status',
+        chatJid: 'other@g.us',
+      },
+      'other-group',
+      false,
+      deps,
+    );
+
+    expect(statusMock).not.toHaveBeenCalled();
+  });
+});
+
 // --- IPC message authorization ---
 // Tests the authorization pattern from startIpcWatcher (ipc.ts).
 // The logic: isMain || (targetGroup && targetGroup.folder === sourceGroup)

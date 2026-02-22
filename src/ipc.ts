@@ -12,6 +12,7 @@ import {
 import { AvailableGroup } from './container-runner.js';
 import { createTask, deleteTask, getTaskById, updateTask } from './db.js';
 import { runCladevPipeline } from './cladev/pipeline.js';
+import { formatCladevStatus, getCladevStatus } from './cladev/status.js';
 import { logger } from './logger.js';
 import { RegisteredGroup } from './types.js';
 
@@ -28,6 +29,7 @@ export interface IpcDeps {
     registeredJids: Set<string>,
   ) => void;
   runCladevPipeline?: typeof runCladevPipeline;
+  getCladevStatus?: typeof getCladevStatus;
 }
 
 let ipcWatcherRunning = false;
@@ -166,6 +168,7 @@ export async function processTaskIpc(
     targetJid?: string;
     request?: string;
     runSat?: boolean;
+    includeVerification?: boolean;
     // For register_group
     jid?: string;
     name?: string;
@@ -180,6 +183,7 @@ export async function processTaskIpc(
 ): Promise<void> {
   const registeredGroups = deps.registeredGroups();
   const runPipeline = deps.runCladevPipeline ?? runCladevPipeline;
+  const readStatus = deps.getCladevStatus ?? getCladevStatus;
 
   switch (data.type) {
     case 'schedule_task':
@@ -415,6 +419,37 @@ export async function processTaskIpc(
         await deps.sendMessage(
           data.chatJid,
           `ClaDev pipeline failed: ${message}`,
+        );
+      }
+      break;
+    }
+
+    case 'cladev_status': {
+      if (!isMain) {
+        logger.warn(
+          { sourceGroup },
+          'Unauthorized cladev_status attempt blocked',
+        );
+        break;
+      }
+
+      if (!data.chatJid) {
+        logger.warn(
+          { data },
+          'Invalid cladev_status request - missing chatJid',
+        );
+        break;
+      }
+
+      try {
+        const status = readStatus();
+        await deps.sendMessage(data.chatJid, formatCladevStatus(status));
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        logger.error({ err }, 'cladev_status failed');
+        await deps.sendMessage(
+          data.chatJid,
+          `ClaDev status read failed: ${message}`,
         );
       }
       break;
