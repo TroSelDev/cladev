@@ -1,0 +1,56 @@
+{
+  "version": "v1",
+  "roles": {
+    "daily_driver": { "model": "claude-sonnet-4.6", "provider": "anthropic", "reasoningTier": "standard" },
+    "router": { "model": "claude-sonnet-4.6", "provider": "anthropic", "reasoningTier": "standard" },
+    "evaluator": { "model": "claude-opus-4.6", "provider": "anthropic", "reasoningTier": "max" },
+    "researcher": { "model": "gpt-5.3-codex", "provider": "openai", "reasoningTier": "high" },
+    "prd_architect": { "model": "claude-opus-4.6", "provider": "anthropic", "reasoningTier": "max" },
+    "task_architect": { "model": "claude-sonnet-4.6", "provider": "anthropic", "reasoningTier": "max" },
+    "coder": { "model": "gpt-5.3-codex", "provider": "openai", "reasoningTier": "medium" },
+    "code_reviewer": { "model": "gpt-5.3-codex", "provider": "openai", "reasoningTier": "medium" },
+    "infosec_reviewer": { "model": "gpt-5.3-codex", "provider": "openai", "reasoningTier": "high" },
+    "debugger": { "model": "gpt-5.3-codex", "provider": "openai", "reasoningTier": "medium" }
+  },
+  "triggers": {
+    "evaluator": [
+      "research_complete",
+      "prd_complete",
+      "tasks_complete",
+      "coder_blocked",
+      "reviewer_reject",
+      "max_retries_reached",
+      "risk_high"
+    ]
+  },
+  "escalation": {
+    "coderRetryMax": 3,
+    "reviewerRejectRetryMax": 2,
+    "levelsBeforeHuman": 2,
+    "formatRetryMax": 3
+  },
+  "batching": {
+    "minTasksPerBatch": 3,
+    "maxTasksPerBatch": 5,
+    "commitPerTask": true,
+    "heartbeatIntervalSeconds": 300
+  },
+  "rateLimits": {
+    "windows": [
+      { "model": "claude-opus-4.6", "windowHours": 5, "maxInvocations": 45, "bufferPercent": 15 },
+      { "model": "claude-sonnet-4.6", "windowHours": 5, "maxInvocations": 100, "bufferPercent": 15 },
+      { "model": "gpt-5.3-codex:high", "windowHours": 3, "maxInvocations": 30, "bufferPercent": 15 },
+      { "model": "gpt-5.3-codex:medium", "windowHours": 3, "maxInvocations": 80, "bufferPercent": 15 }
+    ]
+  },
+  "validation": {
+    "validateStructuredOutput": true,
+    "validateProseDocuments": false
+  },
+  "lessons": {
+    "maxActiveEntries": 50,
+    "compressionCount": 30,
+    "compressionModel": "claude-sonnet-4.6"
+  },
+  "bannedModels": ["claude-haiku-*"]
+}
