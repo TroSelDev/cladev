@@ -17,6 +17,8 @@
 
 | 2026-02-22T20:08:29Z | 6 | implementation_completed | telegram_status_integration | success | Added cladev_status trigger path (MCP -> IPC -> host status reader) for main AI |
 
+| 2026-02-22T20:12:06Z | 7 | implementation_completed | test_suite_trigger_fix | success | Fixed env-sensitive trigger tests by using ASSISTANT_NAME and re-ran full suite |
+
 ## Interruptions
 
 None.
